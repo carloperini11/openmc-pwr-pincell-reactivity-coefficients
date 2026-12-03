@@ -49,4 +49,24 @@ def build_model(T_fuel, rho_water):
     geometry.openmc.Geometry([fuel_cell, clad_cell, water_cell])
     return opnemc.Mode(geometry, materials, settings)
 
+def run_k(T_fuel, rho_water):
+    model=build_model(T_fuel, rho_water)
+    sp_path=model.run(output=False)
+    with openmc.StatePoint(sp_path) as sp:
+        return sp.keff.nominal_value, sp.keff.std_dev
+
+T_nom=900.0 # [K]
+rho_nom=0.72 # [g/cm3]
+
+# Sweep 1: fuel temperature 
+T_fuel=np.array([600, 750, 900, 1050, 1200, 1500], dtype=float)
+k_T=[]
+e_T=[]
+for T in T_fuel:
+    k, e=run_k(T, rho_nom)
+    k_T.append(k)
+    e_T.append(e)
+    print(f"T_fuel={T:.0f} K | k_inf={k:.5f} +/- {e:.5f}")
+k_T=np.array(k_T)
+e_T=np.array(e_T)
 
