@@ -70,3 +70,15 @@ for T in T_fuel:
 k_T=np.array(k_T)
 e_T=np.array(e_T)
 
+# Sweep 2: moderator density
+rho=np.linspace(0.66, 0.76, 6) # [g/cm3]
+k_rho=[]
+e_rho=[]
+for r in rho:
+    k, e=run_k(T_nom, r)
+    k_rho.append(k)
+    e_rho.append(e)
+    print(f"rho_water={r:.3f} g/cm3 | k_inf={k:.5f} +/- {e:.5f}")
+k_rho=np.array(k_rho)
+e_rho=np.array(e_rho)
+
