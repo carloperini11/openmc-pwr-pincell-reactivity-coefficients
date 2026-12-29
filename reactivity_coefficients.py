@@ -7,11 +7,11 @@ r_fuel=0.41
 r_clad=0.475
 pitch=1.26
 
-def build_model(T_fuel, rho_water):
+def build_model(T_fuel, rho_water, enr=3.5, ppm=0.0, batches=120):
 
     # Selected materials
     fuel=openmc.Material(name='UO2')
-    fuel.add_element('U', 1.0, enrichment=3.5)
+    fuel.add_element('U', 1.0, enrichment=enr)
     fuel.add_element('O', 2.0)
     fuel.set_density('g/cm3', 10.4)
     fuel.temperature=T_fuel # [K]
@@ -24,6 +24,8 @@ def build_model(T_fuel, rho_water):
     water=openmc.Material(name='H2O')
     water.add_element('H', 2.0)
     water.add_element('O', 1.0)
+    if ppm>0:
+        water.add_element('B', ppm*1e-6*18.015/10.81) # boron atoms per water molecule
     water.set_density('g/cm3', rho_water)
     water.add_s_alpha_beta('c_H_in_H2O')
     water.temperature=600.0 # [K]
@@ -38,7 +40,8 @@ def build_model(T_fuel, rho_water):
 
     # Simulation settings
     settings=openmc.Settings()
-    settings.batches=120
+    settings.batches=batches
+    settings.seed=42
     settings.inactive=20
     settings.particles=10000
     settings.source=openmc.IndependentSource(space=openmc.stats.Box([-r_fuel, -r_fuel, -1], [r_fuel, r_fuel, 1]))
