@@ -1,4 +1,4 @@
-import numpy as numpy
+import numpy as np
 import matplotlib.pyplot as plt 
 import openmc
 
@@ -33,21 +33,21 @@ def build_model(T_fuel, rho_water):
     clad_cyl=openmc.ZCylinder(r=r_clad)
     box=openmc.model.RectangularPrism(width=pitch, height=pitch, boundary_type='reflective')
     fuel_cell=openmc.Cell(fill=fuel, region=-fuel_cyl)
-    clad_cell=openmc.Cell(fill=clad, region=+fuelcyl & -clad_cyl)
-    water_cell=openmc.Cell(fill_water, region=+clad_cyl & -box)
+    clad_cell=openmc.Cell(fill=clad, region=+fuel_cyl & -clad_cyl)
+    water_cell=openmc.Cell(fill=water, region=+clad_cyl & -box)
 
     # Simulation settings
     settings=openmc.Settings()
     settings.batches=120
     settings.inactive=20
     settings.particles=10000
-    settings.surce=openmc.IndipendentSource(space=openmc.stats.Box([-r_fuel, -r_fuel, -1], [r_fuel, r_fuel, 1]))
+    settings.source=openmc.IndependentSource(space=openmc.stats.Box([-r_fuel, -r_fuel, -1], [r_fuel, r_fuel, 1]))
     settings.temperature={'method': 'interpolation'}
     settings.output={'tallies': False}
 
-    materials=openmc.Material([fuel, clad, water])
-    geometry.openmc.Geometry([fuel_cell, clad_cell, water_cell])
-    return opnemc.Mode(geometry, materials, settings)
+    materials=openmc.Materials([fuel, clad, water])
+    geometry=openmc.Geometry([fuel_cell, clad_cell, water_cell])
+    return opnemc.Model(geometry, materials, settings)
 
 def run_k(T_fuel, rho_water):
     model=build_model(T_fuel, rho_water)
