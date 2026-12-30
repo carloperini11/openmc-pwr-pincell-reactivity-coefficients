@@ -61,7 +61,7 @@ def run_k(T_fuel, rho_water, enr=3.5, ppm=0.0, batches=120):
 T_nom=900.0 # [K]
 rho_nom=0.72 # [g/cm3]
 
-# Sweep 1: fuel temperature 
+# Sweep 1 (fuel temperature) 
 T_fuel=np.array([600, 750, 900, 1050, 1200, 1500], dtype=float)
 k_T=[]
 e_T=[]
@@ -73,7 +73,7 @@ for T in T_fuel:
 k_T=np.array(k_T)
 e_T=np.array(e_T)
 
-# Sweep 2: moderator density
+# Sweep 2 (moderator density)
 rho=np.linspace(0.66, 0.76, 6) # [g/cm3]
 k_rho=[]
 e_rho=[]
@@ -93,4 +93,11 @@ fit_T=np.polyfit(T_fuel, reactivity(k_T), 1) # [pcm/K]
 fit_rho=np.polyfit(rho, reactivity(k_rho), 1) # [pcm/(g/cm3)]
 print(f"Doppler coefficient: {fit_T[0]:.2f} pcm/K")
 print(f"Water density coefficient: {fit_rho[0]:.0f} pcm/(g/cm3)")
+
+# Validation: Mosteller benchmark conditions at 3.1 wt% and 1400 ppm
+k1, e1=run_k(600.0, 0.66, enr=3.1, ppm=1400.0, batches=520)
+k2, e2=run_k(900.0, 0.66, enr=3.1, ppm=1400.0, batches=520)
+alpha=(reactivity(k2)-reactivity(k1))/300 # [pcm/K]
+err=np.sqrt((e1/k1**2)**2+(e2/k2**2)**2)*1e5/300 # statistical error [pcm/K]
+print(f"Benchmark Doppler: {alpha:.2f} +/- {err:.2f} pcm/K (reference -2.30 +/- 0.10)")
 
