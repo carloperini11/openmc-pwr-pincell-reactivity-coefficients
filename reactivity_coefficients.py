@@ -50,10 +50,10 @@ def build_model(T_fuel, rho_water, enr=3.5, ppm=0.0, batches=120):
 
     materials=openmc.Materials([fuel, clad, water])
     geometry=openmc.Geometry([fuel_cell, clad_cell, water_cell])
-    return opnemc.Model(geometry, materials, settings)
+    return openmc.Model(geometry, materials, settings)
 
-def run_k(T_fuel, rho_water):
-    model=build_model(T_fuel, rho_water)
+def run_k(T_fuel, rho_water, enr=3.5, ppm=0.0, batches=120):
+    model=build_model(T_fuel, rho_water, enr, ppm, batches)
     sp_path=model.run(output=False)
     with openmc.StatePoint(sp_path) as sp:
         return sp.keff.nominal_value, sp.keff.std_dev
@@ -84,4 +84,13 @@ for r in rho:
     print(f"rho_water={r:.3f} g/cm3 | k_inf={k:.5f} +/- {e:.5f}")
 k_rho=np.array(k_rho)
 e_rho=np.array(e_rho)
+
+def reactivity(k):
+    return (k-1)/k*1e5 # [pcm]
+
+# Coefficients (slope of the linear fit of reactivity)
+fit_T=np.polyfit(T_fuel, reactivity(k_T), 1) # [pcm/K]
+fit_rho=np.polyfit(rho, reactivity(k_rho), 1) # [pcm/(g/cm3)]
+print(f"Doppler coefficient: {fit_T[0]:.2f} pcm/K")
+print(f"Water density coefficient: {fit_rho[0]:.0f} pcm/(g/cm3)")
 
