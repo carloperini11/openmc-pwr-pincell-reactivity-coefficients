@@ -101,3 +101,9 @@ alpha=(reactivity(k2)-reactivity(k1))/300 # [pcm/K]
 err=np.sqrt((e1/k1**2)**2+(e2/k2**2)**2)*1e5/300 # statistical error [pcm/K]
 print(f"Benchmark Doppler: {alpha:.2f} +/- {err:.2f} pcm/K (reference -2.30 +/- 0.10)")
 
+# Graph
+fig, (ax1, ax2)=plt.subplots(1, 2, figsize=(11, 4.5))
+ax1.errorbar(T_fuel, reactivity(k_T), yerr=e_T/k_T**2*1e5, fmt='ro', capsize=3, label='OpenMC')
+ax1.plot(T_fuel, np.polyval(fit_T, T_fuel), 'k--', label='Linear fit')
+ax1.set_xlabel('Fuel temperature [K]')
+ax1.set_title('Doppler effect')
