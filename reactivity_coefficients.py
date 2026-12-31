@@ -107,3 +107,13 @@ ax1.errorbar(T_fuel, reactivity(k_T), yerr=e_T/k_T**2*1e5, fmt='ro', capsize=3, 
 ax1.plot(T_fuel, np.polyval(fit_T, T_fuel), 'k--', label='Linear fit')
 ax1.set_xlabel('Fuel temperature [K]')
 ax1.set_title('Doppler effect')
+ax2.errorbar(rho, reactivity(k_rho), yerr=e_rho/k_rho**2*1e5, fmt='bo', capsize=3, label='OpenMC')
+ax2.plot(rho, np.polyval(fit_rho, rho), 'k--', label='Linear fit')
+ax2.set_xlabel('Water density [g/cm3]')
+ax2.set_title('Water density effect')
+for ax in (ax1, ax2):
+    ax.set_ylabel('Reactivity [pcm]')
+    ax.grid(alpha=0.3)
+    ax.legend()
+plt.tight_layout()
+plt.savefig('reactivity_coefficients.png', dpi=200)
