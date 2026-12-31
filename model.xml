@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<model>
+  <materials>
+    <material id="22" name="UO2" depletable="true" temperature="900.0">
+      <density value="10.4" units="g/cm3"/>
+      <nuclide name="U234" ao="0.0003166930253944235"/>
+      <nuclide name="U235" ao="0.03543164439454172"/>
+      <nuclide name="U238" ao="0.964089368630351"/>
+      <nuclide name="U236" ao="0.00016229394971280895"/>
+      <nuclide name="O16" ao="1.999242"/>
+      <nuclide name="O17" ao="0.000758"/>
+    </material>
+    <material id="23" name="Zircaloy" temperature="600.0">
+      <density value="6.55" units="g/cm3"/>
+      <nuclide name="Zr90" ao="0.5145"/>
+      <nuclide name="Zr91" ao="0.1122"/>
+      <nuclide name="Zr92" ao="0.1715"/>
+      <nuclide name="Zr94" ao="0.1738"/>
+      <nuclide name="Zr96" ao="0.028"/>
+    </material>
+    <material id="24" name="H2O" temperature="600.0">
+      <density value="0.68" units="g/cm3"/>
+      <nuclide name="H1" ao="1.99968852"/>
+      <nuclide name="H2" ao="0.00031148"/>
+      <nuclide name="O16" ao="0.999621"/>
+      <nuclide name="O17" ao="0.000379"/>
+      <sab name="c_H_in_H2O"/>
+    </material>
+  </materials>
+  <geometry>
+    <cell id="22" material="22" region="-43" universe="8"/>
+    <cell id="23" material="23" region="43 -44" universe="8"/>
+    <cell id="24" material="24" region="44 45 -46 47 -48" universe="8"/>
+    <surface id="43" type="z-cylinder" coeffs="0.0 0.0 0.41"/>
+    <surface id="44" type="z-cylinder" coeffs="0.0 0.0 0.475"/>
+    <surface id="45" name="minimum x" type="x-plane" boundary="reflective" coeffs="-0.63"/>
+    <surface id="46" name="maximum x" type="x-plane" boundary="reflective" coeffs="0.63"/>
+    <surface id="47" name="minimum y" type="y-plane" boundary="reflective" coeffs="-0.63"/>
+    <surface id="48" name="maximum y" type="y-plane" boundary="reflective" coeffs="0.63"/>
+  </geometry>
+  <settings>
+    <run_mode>eigenvalue</run_mode>
+    <particles>10000</particles>
+    <batches>120</batches>
+    <inactive>20</inactive>
+    <source type="independent" strength="1.0" particle="neutron">
+      <space type="box">
+        <parameters>-0.41 -0.41 -1 0.41 0.41 1</parameters>
+      </space>
+    </source>
+    <output>
+      <tallies>false</tallies>
+    </output>
+    <seed>42</seed>
+    <temperature_method>interpolation</temperature_method>
+  </settings>
+  </model>
